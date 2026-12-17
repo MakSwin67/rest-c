@@ -1,4 +1,4 @@
-// ============================================================================
+﻿// ============================================================================
 // REST-сервер: точка входа.
 // ============================================================================
 
@@ -38,7 +38,11 @@ int main() {
     svr.set_error_handler([](const httplib::Request& req, httplib::Response& res) {
         JObj o;
         o.int_("status", res.status);
-        o.str("error", "Request failed");
+        const bool users_forbidden = res.status == 403 &&
+            req.method == "GET" && req.path == "/api/v1.1/auth/users";
+        o.str("error", users_forbidden
+            ? u8"Вам недоступен текущий раздел в соответствии с политикой ИБ"
+            : "Request failed");
         o.str("path", req.path);
         res.set_content(o.str(), "application/json");
     });

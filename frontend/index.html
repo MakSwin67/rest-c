@@ -474,7 +474,12 @@ async function send() {
       `<span class="status ${cls}">${res.status} ${res.statusText}</span> ` +
       `<span style="font-size:12px;color:#6b7280;">${ms} мс</span>`;
 
-    try { respBox.textContent = JSON.stringify(JSON.parse(text), null, 2); }
+    try {
+      const data = JSON.parse(text);
+      respBox.textContent = res.status === 403 && typeof data?.error === "string"
+        ? data.error
+        : JSON.stringify(data, null, 2);
+    }
     catch { respBox.textContent = text; }
 
     if (url.endsWith("/auth/login") && res.ok) {
